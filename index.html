@@ -664,18 +664,6 @@
       renderCart();
     }
 
-    async function createCardPaymentLink(payload) {
-      const res = await fetch(CONFIG.cardApiEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error("Erro ao gerar Payment Link");
-      const data = await res.json();
-      if (!data || !data.paymentUrl) throw new Error("Resposta sem paymentUrl");
-      return data.paymentUrl;
-    }
-
     async function confirmOrder() {
       if (!currentUser) {
         showToast("Faça login com sua conta Google para finalizar.");
@@ -690,53 +678,67 @@
       const orderId = "FF-" + Math.floor(100000 + Math.random() * 900000);
       const total = getCartTotal();
       const codeList = cart.map((i) => `${i.code} (${i.category} - ${formatBRL(i.price)})`);
-      let methodLabel = paymentMethod === "pix"
+      const methodLabel = paymentMethod === "pix"
         ? `Pix (Chave CNPJ ${CONFIG.pixKey})`
         : "Cartão de Crédito (Solicitação de Link por E-mail)";
-      let paymentUrl = "";
 
-      if (paymentMethod === "card" && CONFIG.cardApiEndpoint) {
+      const payload = {
+        orderId,
+        customerName: currentUser.name,
+        customerEmail: currentUser.email,
+        paymentMethod: methodLabel,
+        total,
+        items: cart.map((i) => ({ code: i.code, category: i.category, price: i.price }))
+      };
+
+      if (CONFIG.cardApiEndpoint) {
         try {
-          showToast("Gerando Payment Link dinâmico...");
-          paymentUrl = await createCardPaymentLink({
-            orderId,
-            customerName: currentUser.name,
-            customerEmail: currentUser.email,
-            total,
-            items: cart.map((i) => ({ code: i.code, category: i.category, price: i.price }))
+          await fetch(CONFIG.cardApiEndpoint, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
           });
-          methodLabel = "Cartão de Crédito (Payment Link Dinâmico)";
         } catch (err) {
-          showToast("API indisponível; usando fallback por e-mail.");
+          showToast("Falha ao contatar o webhook; use o backup por e-mail.");
         }
       }
 
-      const subject = encodeURIComponent(`Pedido ${orderId} - FFotos | ${cart.map((i) => i.code).join(", ")}`);
-      const body = encodeURIComponent(
+      const codesJoined = cart.map((i) => i.code).join(", ");
+      const subjectRaw = `Pedido ${orderId} - FFotos | ${codesJoined}`;
+      const bodyText =
         `Olá equipe FFotos,\n\nSegue meu pedido de fotos em alta resolução:\n\n` +
         `Código de Liberação / Referência: ${orderId}\n` +
         `Cliente: ${currentUser.name}\n` +
         `E-mail para entrega (Google Drive): ${currentUser.email}\n` +
         `Forma de Pagamento: ${methodLabel}\n` +
-        (paymentUrl ? `Link de Pagamento: ${paymentUrl}\n` : "") +
         `Quantidade de Fotos: ${cart.length}\n` +
         `Valor Total: ${formatBRL(total)}\n\n` +
         `Códigos das fotos para liberação:\n- ${codeList.join("\n- ")}\n\n` +
-        `${paymentMethod === "pix" ? "(Em anexo envio o comprovante do Pix)" : "(Pagamento via cartão de crédito)"}\n`
-      );
+        `${paymentMethod === "pix" ? "(Em anexo envio o comprovante do Pix)" : "(Pagamento via cartão de crédito)"}\n`;
+
+      const subject = encodeURIComponent(subjectRaw);
+      const body = encodeURIComponent(bodyText);
 
       orderConfirmed = {
         orderId,
         total,
         methodLabel,
         items: [...cart],
-        paymentUrl,
+        paymentUrl: "",
+        summaryText: `Para: ${CONFIG.orderEmail}\nAssunto: ${subjectRaw}\n\n${bodyText}`,
+        gmailLink: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONFIG.orderEmail)}&su=${subject}&body=${body}`,
         mailtoLink: `mailto:${CONFIG.orderEmail}?subject=${subject}&body=${body}`
       };
 
       isGeneratingOrder = false;
       renderCart();
-      showToast(`Pedido ${orderId} gerado com sucesso!`);
+      showToast(`Pedido ${orderId} enviado para registro!`);
+    }
+
+    function copyOrderSummary() {
+      if (!orderConfirmed || !orderConfirmed.summaryText) return;
+      copyText(orderConfirmed.summaryText, "Resumo do pedido copiado!");
     }
 
     function resetAfterOrder() {
@@ -755,7 +757,7 @@
           <div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3 animate-fade-up">
             <h3 class="text-lg font-extrabold text-white">Pedido ${orderConfirmed.orderId} Criado!</h3>
             <p class="text-xs text-slate-300 leading-relaxed">
-              Use o código <strong class="text-amber-400">${orderConfirmed.orderId}</strong> para conferência e liberação no Google Drive.
+              Enviado para registro na planilha e e-mail automático. Use <strong class="text-amber-400">${orderConfirmed.orderId}</strong> como referência.
             </p>
           </div>
 
@@ -777,10 +779,24 @@
                 : ""
             }
             <a
-              href="${orderConfirmed.mailtoLink}"
+              href="${orderConfirmed.gmailLink}"
+              target="_blank"
+              rel="noopener noreferrer"
               class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-amber-500/20"
             >
-              Enviar Pedido por E-mail
+              Abrir no Gmail Web (Backup)
+            </a>
+            <button
+              onclick="copyOrderSummary()"
+              class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold transition-colors"
+            >
+              Copiar Resumo do Pedido
+            </button>
+            <a
+              href="${orderConfirmed.mailtoLink}"
+              class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+            >
+              Abrir App de E-mail (mailto)
             </a>
             <button
               onclick="resetAfterOrder()"
@@ -889,7 +905,7 @@
                   <p class="leading-relaxed text-slate-400">
                     ${
                       CONFIG.cardApiEndpoint
-                        ? `Ao confirmar, o sistema gerará um link no valor exato de <strong class="text-amber-400">${formatBRL(total)}</strong> com os códigos selecionados.`
+                        ? `Ao confirmar, o pedido será registrado automaticamente e, se o token do gateway estiver ativo, gerará um link de <strong class="text-amber-400">${formatBRL(total)}</strong>.`
                         : `Sem API configurada ainda: ao confirmar, será gerado um e-mail para <strong class="text-slate-200">${CONFIG.orderEmail}</strong> com os códigos exatos e valor de <strong class="text-amber-400">${formatBRL(total)}</strong>.`
                     }
                   </p>
@@ -908,7 +924,7 @@
             ${isGeneratingOrder ? "disabled" : ""}
             class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-amber-500/20"
           >
-            ${isGeneratingOrder ? "Gerando pedido..." : "Confirmar Pedido e Enviar por E-mail"}
+            ${isGeneratingOrder ? "Gerando pedido..." : "Confirmar Pedido e Registrar"}
           </button>
         </div>
       `;
