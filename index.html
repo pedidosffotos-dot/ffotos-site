@@ -217,4 +217,718 @@
       </div>
     </div>
 
-    <div id="galleryGrid" class="grid grid-cols-1 sm:grid
+    <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+  </main>
+
+  <!-- ========================== BOTÃO FLUTUANTE CARRINHO ========================== -->
+  <button
+    id="floatingCartBtn"
+    onclick="openCart()"
+    class="fixed bottom-5 right-5 z-30 flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold shadow-2xl shadow-amber-500/30 transition-all hover:scale-105 active:scale-95"
+  >
+    <div class="relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+      </svg>
+      <span id="floatCartCount" class="absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-slate-950 text-amber-400 text-[10px] font-extrabold flex items-center justify-center">0</span>
+    </div>
+    <span id="floatCartTotal" class="text-sm">R$ 0,00</span>
+  </button>
+
+  <!-- ========================== FOOTER ========================== -->
+  <footer class="mt-12 border-t border-slate-800/80 bg-[#080b12]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="text-base font-extrabold text-white">F<span class="text-amber-400">Fotos</span> • Fotografia &amp; Drone</div>
+        <p class="text-xs text-slate-400 mt-1">Entrega segura via Google Drive diretamente para o e-mail cadastrado. Sem spam, sem WhatsApp pessoal.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          onclick="openAdminTipModal()"
+          class="text-xs text-slate-400 hover:text-amber-400 underline underline-offset-4 transition-colors"
+        >
+          Dica do Proprietário: Como editar este site
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================== MODAL: LOGIN GOOGLE SIMULADO ========================== -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-[#131926] border border-slate-700/80 rounded-3xl p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-white">Entrar com conta Google</h2>
+        <button onclick="closeLoginModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-5">
+        Simulação de Login Google (OAuth). Seu nome e e-mail serão usados automaticamente para enviar os links das suas fotos em alta resolução.
+      </p>
+
+      <div class="mb-4">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Acesso rápido (teste)</div>
+        <button
+          onclick="quickLogin('Lucas Andrade', 'lucas.andrade@gmail.com')"
+          class="w-full flex items-center gap-3 p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 transition-colors text-left"
+        >
+          <div class="w-9 h-9 rounded-full bg-amber-500/20 text-amber-400 font-bold flex items-center justify-center">LA</div>
+          <div>
+            <div class="text-sm font-semibold text-white">Lucas Andrade</div>
+            <div class="text-xs text-slate-400">lucas.andrade@gmail.com</div>
+          </div>
+        </button>
+      </div>
+
+      <form onsubmit="handleCustomLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Seu Nome</label>
+          <input id="loginNameInput" type="text" required placeholder="Ex: Maria Oliveira" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Seu E-mail Google</label>
+          <input id="loginEmailInput" type="email" required placeholder="exemplo@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors mt-2">
+          Continuar com Google
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================== MODAL: LIGHTBOX ========================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div class="w-full max-w-4xl bg-[#131926] border border-slate-800 rounded-3xl overflow-hidden shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+        <div>
+          <span id="lbCategory" class="text-[11px] uppercase tracking-wider font-bold text-amber-400"></span>
+          <h3 id="lbTitle" class="text-sm sm:text-base font-bold text-white"></h3>
+        </div>
+        <button onclick="closeLightbox()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+      <div class="relative bg-black protected-media gallery-img-wrap" oncontextmenu="return false;">
+        <img id="lbImage" src="" alt="Prévia protegida" draggable="false" class="w-full max-h-[60vh] object-contain mx-auto" />
+        <div class="watermark-overlay" oncontextmenu="return false;">
+          <span class="watermark-pattern-lg">FFotos • PRÉVIA PROTEGIDA</span>
+          <span class="watermark-pattern-lg">FFotos • PRÉVIA PROTEGIDA</span>
+          <span class="watermark-pattern-lg">FFotos • PRÉVIA PROTEGIDA</span>
+          <span class="watermark-pattern-lg">FFotos • PRÉVIA PROTEGIDA</span>
+        </div>
+      </div>
+      <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0f1420]">
+        <div class="flex items-center gap-3">
+          <span id="lbCode" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono text-slate-300"></span>
+          <span id="lbPrice" class="text-lg font-extrabold text-amber-400"></span>
+        </div>
+        <button id="lbAddBtn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors">
+          Adicionar ao Carrinho
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================== SLIDE-OVER: CARRINHO & CHECKOUT ========================== -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCart()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-[#0f1420] border-l border-slate-800 flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">Seu Carrinho</h2>
+          <p class="text-xs text-slate-400">Entrega via Google Drive no seu e-mail</p>
+        </div>
+        <button onclick="closeCart()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+      <div id="cartContent" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+    </aside>
+  </div>
+
+  <!-- ========================== MODAL: DICA DO PROPRIETÁRIO ========================== -->
+  <div id="adminTipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg bg-[#131926] border border-slate-700 rounded-3xl p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Guia Rápido para Editar este Site</h3>
+        <button onclick="closeAdminTipModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p>No bloco <code class="px-1.5 py-0.5 rounded bg-slate-950 text-amber-400">CONFIG</code> deste arquivo:</p>
+        <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+          <li><strong>E-mail de pedidos:</strong> <code class="text-amber-300">pedidos.ffotos@gmail.com</code>.</li>
+          <li><strong>Chave Pix CNPJ:</strong> <code class="text-amber-300">58930324000109</code>.</li>
+          <li><strong>API de Payment Link:</strong> preencha <code class="text-amber-300">cardApiEndpoint</code> com a URL do seu Worker / Função / Apps Script. Se ficar vazio, o site usa o envio por e-mail.</li>
+        </ul>
+      </div>
+      <button onclick="closeAdminTipModal()" class="mt-5 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+        Entendi
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-500/50 text-white text-xs sm:text-sm font-medium shadow-2xl"></div>
+
+  <!-- ========================== JAVASCRIPT ========================== -->
+  <script>
+    const CONFIG = {
+      brandName: "FFotos",
+      orderEmail: "pedidos.ffotos@gmail.com",
+      pixKey: "58930324000109",
+      // Cole aqui a URL do seu backend (Cloudflare Worker / Vercel / Apps Script) que retorna { paymentUrl: "https://..." }
+      cardApiEndpoint: ""
+    };
+
+    const CATEGORIES = ["Todas", "Futebol", "Futsal", "Vôlei", "Formaturas", "Corridas"];
+
+    const PHOTOS = [
+      { id: 1, code: "FF-FUT-001", title: "Vista Aérea • Final do Campeonato Municipal", category: "Futebol", price: 10.00, image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=70" },
+      { id: 2, code: "FF-FUT-002", title: "Escanteio Decisivo • Estádio Principal", category: "Futebol", price: 10.00, image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=70" },
+      { id: 3, code: "FF-FS-001", title: "Disputa na Quadra • Copa Futsal Noturna", category: "Futsal", price: 10.00, image: "https://images.unsplash.com/photo-1518604666860-9ed391f76460?auto=format&fit=crop&w=900&q=70" },
+      { id: 4, code: "FF-FS-002", title: "Contra-ataque Rápido • Semifinal", category: "Futsal", price: 10.00, image: "https://images.unsplash.com/photo-1551958219-acbc608c6377?auto=format&fit=crop&w=900&q=70" },
+      { id: 5, code: "FF-VOL-001", title: "Bloqueio na Rede • Torneio Regional", category: "Vôlei", price: 10.00, image: "https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=900&q=70" },
+      { id: 6, code: "FF-VOL-002", title: "Saque em Quadra Aberta • Circuito Verão", category: "Vôlei", price: 10.00, image: "https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&fit=crop&w=900&q=70" },
+      { id: 7, code: "FF-FOR-001", title: "Turma 2026 • Solenidade de Colação", category: "Formaturas", price: 15.00, image: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=900&q=70" },
+      { id: 8, code: "FF-FOR-002", title: "Capelos ao Alto • Comemoração Externa", category: "Formaturas", price: 15.00, image: "https://images.unsplash.com/photo-1627556704290-2b1f5853ff78?auto=format&fit=crop&w=900&q=70" },
+      { id: 9, code: "FF-COR-001", title: "Largada Oficial • Corrida 10KM", category: "Corridas", price: 15.00, image: "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=70" },
+      { id: 10, code: "FF-COR-002", title: "Reta de Chegada • Pelotão de Elite", category: "Corridas", price: 15.00, image: "https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?auto=format&fit=crop&w=900&q=70" }
+    ];
+
+    let activeCategory = "Todas";
+    let cart = [];
+    let currentUser = null;
+    let paymentMethod = "pix";
+    let orderConfirmed = null;
+    let isGeneratingOrder = false;
+
+    function formatBRL(value) {
+      return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function copyText(text, successMsg) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg || "Copiado com sucesso!");
+      } catch (e) {
+        showToast("Não foi possível copiar automaticamente.");
+      }
+      document.body.removeChild(temp);
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target.closest(".protected-media")) {
+        e.preventDefault();
+        showToast("Imagem protegida. Adquira para receber em alta resolução.");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && ["s", "u", "p"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        showToast("Ação bloqueada nesta galeria de prévias.");
+      }
+    });
+
+    window.addEventListener("blur", () => document.body.classList.add("window-blurred"));
+    window.addEventListener("focus", () => document.body.classList.remove("window-blurred"));
+
+    function renderFilters() {
+      const container = document.getElementById("categoryFilters");
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = cat === activeCategory;
+        return `
+          <button
+            onclick="setCategory('${cat}')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+              isActive
+                ? "bg-amber-500 text-slate-950 border-amber-500 shadow-lg shadow-amber-500/20"
+                : "bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white"
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("galleryGrid");
+      const filtered = activeCategory === "Todas"
+        ? PHOTOS
+        : PHOTOS.filter((p) => p.category === activeCategory);
+
+      document.getElementById("photoCountLabel").textContent =
+        `${filtered.length} ${filtered.length === 1 ? "foto disponível" : "fotos disponíveis"}`;
+
+      grid.innerHTML = filtered.map((photo) => {
+        const inCart = cart.some((item) => item.id === photo.id);
+        return `
+          <article class="group bg-[#131926] border border-slate-800/90 hover:border-amber-500/50 rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 shadow-lg shadow-black/30">
+            <div
+              class="relative aspect-[4/3] bg-slate-950 overflow-hidden cursor-pointer protected-media gallery-img-wrap"
+              onclick="openLightbox(${photo.id})"
+              oncontextmenu="return false;"
+            >
+              <img
+                src="${photo.image}"
+                alt="${photo.title}"
+                draggable="false"
+                loading="lazy"
+                onerror="this.src='https://placehold.co/800x600/131926/f59e0b?text=FFotos+${photo.code}'"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div class="watermark-overlay">
+                <span class="watermark-pattern">FFotos • PRÉVIA</span>
+                <span class="watermark-pattern">FFotos • PROTEGIDA</span>
+                <span class="watermark-pattern">FFotos • PRÉVIA</span>
+                <span class="watermark-pattern">FFotos • PROTEGIDA</span>
+              </div>
+              <span class="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-amber-400 border border-white/10">
+                ${photo.category}
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-mono text-slate-400">${photo.code}</span>
+                <span class="text-sm font-extrabold text-amber-400">${formatBRL(photo.price)}</span>
+              </div>
+              <h3 class="text-sm font-semibold text-white line-clamp-2 mb-4">${photo.title}</h3>
+              <button
+                onclick="toggleCartItem(${photo.id})"
+                class="mt-auto w-full py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                  inCart
+                    ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/25"
+                    : "bg-slate-800 hover:bg-amber-500 text-white hover:text-slate-950"
+                }"
+              >
+                ${inCart ? "No Carrinho" : "Adicionar ao Carrinho"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openLoginModal() {
+      const modal = document.getElementById("loginModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById("loginModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function quickLogin(name, email) {
+      currentUser = { name, email };
+      updateAuthUI();
+      closeLoginModal();
+      showToast(`Bem-vindo(a), ${name.split(" ")[0]}!`);
+      if (!document.getElementById("cartDrawer").classList.contains("hidden")) {
+        renderCart();
+      }
+    }
+
+    function handleCustomLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("loginNameInput").value.trim();
+      const email = document.getElementById("loginEmailInput").value.trim();
+      if (!name || !email) return;
+      quickLogin(name, email);
+    }
+
+    function logout() {
+      currentUser = null;
+      updateAuthUI();
+      showToast("Você saiu da conta.");
+      if (!document.getElementById("cartDrawer").classList.contains("hidden")) {
+        renderCart();
+      }
+    }
+
+    function updateAuthUI() {
+      const container = document.getElementById("authContainer");
+      if (!currentUser) {
+        container.innerHTML = `
+          <button
+            onclick="openLoginModal()"
+            class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium text-slate-100 transition-all shadow-sm"
+          >
+            <span class="hidden sm:inline">Entrar com Google</span>
+            <span class="sm:hidden">Entrar</span>
+          </button>
+        `;
+      } else {
+        const initials = currentUser.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+        container.innerHTML = `
+          <div class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/90">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-extrabold flex items-center justify-center shrink-0">
+              ${initials}
+            </div>
+            <div class="hidden sm:block leading-tight max-w-[140px] truncate">
+              <div class="text-xs font-semibold text-white truncate">${currentUser.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${currentUser.email}</div>
+            </div>
+            <button onclick="logout()" title="Sair" class="ml-1 text-slate-400 hover:text-rose-400 transition-colors text-xs">Sair</button>
+          </div>
+        `;
+      }
+    }
+
+    function openLightbox(photoId) {
+      const photo = PHOTOS.find((p) => p.id === photoId);
+      if (!photo) return;
+      document.getElementById("lbCategory").textContent = photo.category;
+      document.getElementById("lbTitle").textContent = photo.title;
+      document.getElementById("lbImage").src = photo.image;
+      document.getElementById("lbCode").textContent = photo.code;
+      document.getElementById("lbPrice").textContent = formatBRL(photo.price);
+      const btn = document.getElementById("lbAddBtn");
+      const inCart = cart.some((item) => item.id === photo.id);
+      btn.textContent = inCart ? "Remover do Carrinho" : "Adicionar ao Carrinho";
+      btn.onclick = () => {
+        toggleCartItem(photo.id);
+        openLightbox(photo.id);
+      };
+      const modal = document.getElementById("lightboxModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById("lightboxModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function toggleCartItem(photoId) {
+      orderConfirmed = null;
+      const idx = cart.findIndex((i) => i.id === photoId);
+      if (idx >= 0) {
+        cart.splice(idx, 1);
+        showToast("Foto removida do carrinho.");
+      } else {
+        const photo = PHOTOS.find((p) => p.id === photoId);
+        if (photo) {
+          cart.push(photo);
+          showToast(`${photo.code} adicionada ao carrinho!`);
+        }
+      }
+      updateCartCounters();
+      renderGallery();
+      if (!document.getElementById("cartDrawer").classList.contains("hidden")) {
+        renderCart();
+      }
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price, 0);
+    }
+
+    function updateCartCounters() {
+      const count = cart.length;
+      const total = getCartTotal();
+      document.getElementById("headerCartCount").textContent = count;
+      document.getElementById("floatCartCount").textContent = count;
+      document.getElementById("floatCartTotal").textContent = formatBRL(total);
+    }
+
+    function openCart() {
+      document.getElementById("cartDrawer").classList.remove("hidden");
+      renderCart();
+    }
+
+    function closeCart() {
+      document.getElementById("cartDrawer").classList.add("hidden");
+    }
+
+    function setPaymentMethod(method) {
+      paymentMethod = method;
+      renderCart();
+    }
+
+    async function createCardPaymentLink(payload) {
+      const res = await fetch(CONFIG.cardApiEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Erro ao gerar Payment Link");
+      const data = await res.json();
+      if (!data || !data.paymentUrl) throw new Error("Resposta sem paymentUrl");
+      return data.paymentUrl;
+    }
+
+    async function confirmOrder() {
+      if (!currentUser) {
+        showToast("Faça login com sua conta Google para finalizar.");
+        openLoginModal();
+        return;
+      }
+      if (cart.length === 0 || isGeneratingOrder) return;
+
+      isGeneratingOrder = true;
+      renderCart();
+
+      const orderId = "FF-" + Math.floor(100000 + Math.random() * 900000);
+      const total = getCartTotal();
+      const codeList = cart.map((i) => `${i.code} (${i.category} - ${formatBRL(i.price)})`);
+      let methodLabel = paymentMethod === "pix"
+        ? `Pix (Chave CNPJ ${CONFIG.pixKey})`
+        : "Cartão de Crédito (Solicitação de Link por E-mail)";
+      let paymentUrl = "";
+
+      if (paymentMethod === "card" && CONFIG.cardApiEndpoint) {
+        try {
+          showToast("Gerando Payment Link dinâmico...");
+          paymentUrl = await createCardPaymentLink({
+            orderId,
+            customerName: currentUser.name,
+            customerEmail: currentUser.email,
+            total,
+            items: cart.map((i) => ({ code: i.code, category: i.category, price: i.price }))
+          });
+          methodLabel = "Cartão de Crédito (Payment Link Dinâmico)";
+        } catch (err) {
+          showToast("API indisponível; usando fallback por e-mail.");
+        }
+      }
+
+      const subject = encodeURIComponent(`Pedido ${orderId} - FFotos | ${cart.map((i) => i.code).join(", ")}`);
+      const body = encodeURIComponent(
+        `Olá equipe FFotos,\n\nSegue meu pedido de fotos em alta resolução:\n\n` +
+        `Código de Liberação / Referência: ${orderId}\n` +
+        `Cliente: ${currentUser.name}\n` +
+        `E-mail para entrega (Google Drive): ${currentUser.email}\n` +
+        `Forma de Pagamento: ${methodLabel}\n` +
+        (paymentUrl ? `Link de Pagamento: ${paymentUrl}\n` : "") +
+        `Quantidade de Fotos: ${cart.length}\n` +
+        `Valor Total: ${formatBRL(total)}\n\n` +
+        `Códigos das fotos para liberação:\n- ${codeList.join("\n- ")}\n\n` +
+        `${paymentMethod === "pix" ? "(Em anexo envio o comprovante do Pix)" : "(Pagamento via cartão de crédito)"}\n`
+      );
+
+      orderConfirmed = {
+        orderId,
+        total,
+        methodLabel,
+        items: [...cart],
+        paymentUrl,
+        mailtoLink: `mailto:${CONFIG.orderEmail}?subject=${subject}&body=${body}`
+      };
+
+      isGeneratingOrder = false;
+      renderCart();
+      showToast(`Pedido ${orderId} gerado com sucesso!`);
+    }
+
+    function resetAfterOrder() {
+      cart = [];
+      orderConfirmed = null;
+      updateCartCounters();
+      renderGallery();
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartContent");
+
+      if (orderConfirmed) {
+        container.innerHTML = `
+          <div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3 animate-fade-up">
+            <h3 class="text-lg font-extrabold text-white">Pedido ${orderConfirmed.orderId} Criado!</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Use o código <strong class="text-amber-400">${orderConfirmed.orderId}</strong> para conferência e liberação no Google Drive.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-slate-400">Referência:</span><span class="text-amber-400 font-mono font-bold">${orderConfirmed.orderId}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Cliente:</span><span class="text-white font-medium">${currentUser.name}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Entrega Google Drive:</span><span class="text-amber-400 font-medium">${currentUser.email}</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Pagamento:</span><span class="text-white font-medium">${orderConfirmed.methodLabel}</span></div>
+            <div class="text-slate-400 pt-1">Códigos: <span class="text-white font-mono">${orderConfirmed.items.map((i) => i.code).join(", ")}</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-800 text-sm"><span class="text-slate-300 font-semibold">Total:</span><span class="text-amber-400 font-extrabold">${formatBRL(orderConfirmed.total)}</span></div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${
+              orderConfirmed.paymentUrl
+                ? `<a href="${orderConfirmed.paymentUrl}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-emerald-500/20">
+                     Pagar Agora no Cartão (Payment Link)
+                   </a>`
+                : ""
+            }
+            <a
+              href="${orderConfirmed.mailtoLink}"
+              class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-amber-500/20"
+            >
+              Enviar Pedido por E-mail
+            </a>
+            <button
+              onclick="resetAfterOrder()"
+              class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
+            >
+              Limpar carrinho e fazer novo pedido
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="py-16 text-center space-y-3">
+            <p class="text-sm font-semibold text-white">Seu carrinho está vazio</p>
+            <p class="text-xs text-slate-400 max-w-xs mx-auto">Adicione fotos da galeria para receber os arquivos originais em alta resolução no seu e-mail.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const total = getCartTotal();
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          ${cart.map((item) => `
+            <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-900 border border-slate-800">
+              <div class="w-14 h-12 rounded-xl overflow-hidden bg-slate-950 shrink-0 protected-media" oncontextmenu="return false;">
+                <img src="${item.image}" alt="${item.code}" draggable="false" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-mono text-slate-300 font-semibold">${item.code}</div>
+                <div class="text-[11px] text-slate-400">${item.category} • <span class="text-amber-400 font-bold">${formatBRL(item.price)}</span></div>
+              </div>
+              <button onclick="toggleCartItem(${item.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors text-xs">Remover</button>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-2">E-mail de entrega (Google Drive)</div>
+          ${
+            currentUser
+              ? `<div class="flex items-center justify-between gap-2">
+                   <div class="min-w-0">
+                     <div class="text-xs font-bold text-white truncate">${currentUser.name}</div>
+                     <div class="text-xs text-amber-400 truncate">${currentUser.email}</div>
+                   </div>
+                   <button onclick="openLoginModal()" class="text-[11px] text-slate-400 hover:text-white underline shrink-0">Trocar</button>
+                 </div>`
+              : `<button onclick="openLoginModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700">
+                   Entrar com Google para preencher e-mail
+                 </button>`
+          }
+        </div>
+
+        <div>
+          <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-2">Forma de Pagamento</div>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button
+              onclick="setPaymentMethod('pix')"
+              class="py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                paymentMethod === "pix"
+                  ? "bg-amber-500/15 border-amber-500 text-amber-400"
+                  : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+              }"
+            >
+              Pix (Chave CNPJ)
+            </button>
+            <button
+              onclick="setPaymentMethod('card')"
+              class="py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                paymentMethod === "card"
+                  ? "bg-amber-500/15 border-amber-500 text-amber-400"
+                  : "bg-slate-900 border-slate-800 text-slate-400 hover:text-white"
+              }"
+            >
+              Cartão de Crédito
+            </button>
+          </div>
+
+          ${
+            paymentMethod === "pix"
+              ? `
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+                  <div class="text-xs text-slate-300">
+                    Transfira exatamente <strong class="text-amber-400">${formatBRL(total)}</strong> usando a chave Pix CNPJ abaixo:
+                  </div>
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <span class="font-mono text-xs sm:text-sm font-bold text-white tracking-wider">${CONFIG.pixKey}</span>
+                    <button
+                      onclick="copyText('${CONFIG.pixKey}', 'Chave Pix copiada!')"
+                      class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold shrink-0"
+                    >
+                      Copiar Chave
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-slate-400">
+                    Após o Pix, confirme o pedido abaixo e anexe o comprovante no e-mail para <strong>${CONFIG.orderEmail}</strong>.
+                  </p>
+                </div>
+              `
+              : `
+                <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5 text-xs text-slate-300">
+                  <div class="font-bold text-white">Pagamento por Cartão (Payment Link)</div>
+                  <p class="leading-relaxed text-slate-400">
+                    ${
+                      CONFIG.cardApiEndpoint
+                        ? `Ao confirmar, o sistema gerará um link no valor exato de <strong class="text-amber-400">${formatBRL(total)}</strong> com os códigos selecionados.`
+                        : `Sem API configurada ainda: ao confirmar, será gerado um e-mail para <strong class="text-slate-200">${CONFIG.orderEmail}</strong> com os códigos exatos e valor de <strong class="text-amber-400">${formatBRL(total)}</strong>.`
+                    }
+                  </p>
+                </div>
+              `
+          }
+        </div>
+
+        <div class="pt-4 border-t border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-slate-400 font-medium">Total do Pedido</span>
+            <span class="text-xl font-extrabold text-amber-400">${formatBRL(total)}</span>
+          </div>
+          <button
+            onclick="confirmOrder()"
+            ${isGeneratingOrder ? "disabled" : ""}
+            class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-amber-500/20"
+          >
+            ${isGeneratingOrder ? "Gerando pedido..." : "Confirmar Pedido e Enviar por E-mail"}
+          </button>
+        </div>
+      `;
+    }
+
+    function openAdminTipModal() {
+      const m = document.getElementById("adminTipModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeAdminTipModal() {
+      const m = document.getElementById("adminTipModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    renderFilters();
+    renderGallery();
+    updateCartCounters();
+  </script>
+</body>
+</html>
